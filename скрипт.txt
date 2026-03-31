@@ -1,0 +1,163 @@
+-- DROP SCHEMA sozarukov;
+
+CREATE SCHEMA sozarukov AUTHORIZATION sozarukov;
+
+-- DROP SEQUENCE sozarukov.categories_categoryid_seq;
+
+CREATE SEQUENCE sozarukov.categories_categoryid_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE sozarukov.manufacturers_manufacturerid_seq;
+
+CREATE SEQUENCE sozarukov.manufacturers_manufacturerid_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE sozarukov.orderdetails_orderdetailid_seq;
+
+CREATE SEQUENCE sozarukov.orderdetails_orderdetailid_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE sozarukov.orders_orderid_seq;
+
+CREATE SEQUENCE sozarukov.orders_orderid_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE sozarukov.pickuppoints_pointid_seq;
+
+CREATE SEQUENCE sozarukov.pickuppoints_pointid_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE sozarukov.products_productid_seq;
+
+CREATE SEQUENCE sozarukov.products_productid_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE sozarukov.suppliers_supplierid_seq;
+
+CREATE SEQUENCE sozarukov.suppliers_supplierid_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE sozarukov.userroles_roleid_seq;
+
+CREATE SEQUENCE sozarukov.userroles_roleid_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE sozarukov.users_userid_seq;
+
+CREATE SEQUENCE sozarukov.users_userid_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;-- sozarukov.categories определение
+
+-- Drop table
+
+-- DROP TABLE sozarukov.categories;
+
+CREATE TABLE sozarukov.categories ( categoryid serial4 NOT NULL, categoryname varchar(100) NOT NULL, CONSTRAINT categories_categoryname_key UNIQUE (categoryname), CONSTRAINT categories_pkey PRIMARY KEY (categoryid));
+
+
+-- sozarukov.manufacturers определение
+
+-- Drop table
+
+-- DROP TABLE sozarukov.manufacturers;
+
+CREATE TABLE sozarukov.manufacturers ( manufacturerid serial4 NOT NULL, manufacturername varchar(100) NOT NULL, CONSTRAINT manufacturers_manufacturername_key UNIQUE (manufacturername), CONSTRAINT manufacturers_pkey PRIMARY KEY (manufacturerid));
+
+
+-- sozarukov.pickuppoints определение
+
+-- Drop table
+
+-- DROP TABLE sozarukov.pickuppoints;
+
+CREATE TABLE sozarukov.pickuppoints ( pointid serial4 NOT NULL, address varchar(255) NOT NULL, CONSTRAINT pickuppoints_address_key UNIQUE (address), CONSTRAINT pickuppoints_pkey PRIMARY KEY (pointid));
+
+
+-- sozarukov.suppliers определение
+
+-- Drop table
+
+-- DROP TABLE sozarukov.suppliers;
+
+CREATE TABLE sozarukov.suppliers ( supplierid serial4 NOT NULL, suppliername varchar(100) NOT NULL, CONSTRAINT suppliers_pkey PRIMARY KEY (supplierid), CONSTRAINT suppliers_suppliername_key UNIQUE (suppliername));
+
+
+-- sozarukov.userroles определение
+
+-- Drop table
+
+-- DROP TABLE sozarukov.userroles;
+
+CREATE TABLE sozarukov.userroles ( roleid serial4 NOT NULL, rolename varchar(50) NOT NULL, CONSTRAINT userroles_pkey PRIMARY KEY (roleid), CONSTRAINT userroles_rolename_key UNIQUE (rolename));
+
+
+-- sozarukov.products определение
+
+-- Drop table
+
+-- DROP TABLE sozarukov.products;
+
+CREATE TABLE sozarukov.products ( productid serial4 NOT NULL, article varchar(20) NOT NULL, productname varchar(100) NOT NULL, unit varchar(20) NOT NULL, price numeric(10, 2) NOT NULL, supplierid int4 NOT NULL, manufacturerid int4 NOT NULL, categoryid int4 NOT NULL, discount int4 DEFAULT 0 NULL, stockquantity int4 DEFAULT 0 NULL, description text NULL, photo varchar(100) NULL, CONSTRAINT products_article_key UNIQUE (article), CONSTRAINT products_pkey PRIMARY KEY (productid), CONSTRAINT products_categoryid_fkey FOREIGN KEY (categoryid) REFERENCES sozarukov.categories(categoryid), CONSTRAINT products_manufacturerid_fkey FOREIGN KEY (manufacturerid) REFERENCES sozarukov.manufacturers(manufacturerid), CONSTRAINT products_supplierid_fkey FOREIGN KEY (supplierid) REFERENCES sozarukov.suppliers(supplierid));
+
+
+-- sozarukov.users определение
+
+-- Drop table
+
+-- DROP TABLE sozarukov.users;
+
+CREATE TABLE sozarukov.users ( userid serial4 NOT NULL, fullname varchar(150) NOT NULL, login varchar(100) NOT NULL, password varchar(50) NOT NULL, roleid int4 NOT NULL, CONSTRAINT users_login_key UNIQUE (login), CONSTRAINT users_pkey PRIMARY KEY (userid), CONSTRAINT users_roleid_fkey FOREIGN KEY (roleid) REFERENCES sozarukov.userroles(roleid));
+
+
+-- sozarukov.orders определение
+
+-- Drop table
+
+-- DROP TABLE sozarukov.orders;
+
+CREATE TABLE sozarukov.orders ( orderid serial4 NOT NULL, ordernumber int4 NOT NULL, orderdate date NOT NULL, deliverydate date NOT NULL, pickuppointid int4 NOT NULL, userid int4 NOT NULL, pickupcode varchar(10) NOT NULL, status varchar(50) NOT NULL, CONSTRAINT orders_ordernumber_key UNIQUE (ordernumber), CONSTRAINT orders_pkey PRIMARY KEY (orderid), CONSTRAINT orders_pickuppointid_fkey FOREIGN KEY (pickuppointid) REFERENCES sozarukov.pickuppoints(pointid), CONSTRAINT orders_userid_fkey FOREIGN KEY (userid) REFERENCES sozarukov.users(userid));
+
+
+-- sozarukov.orderdetails определение
+
+-- Drop table
+
+-- DROP TABLE sozarukov.orderdetails;
+
+CREATE TABLE sozarukov.orderdetails ( orderdetailid serial4 NOT NULL, orderid int4 NOT NULL, productid int4 NOT NULL, quantity int4 NOT NULL, CONSTRAINT orderdetails_pkey PRIMARY KEY (orderdetailid), CONSTRAINT orderdetails_orderid_fkey FOREIGN KEY (orderid) REFERENCES sozarukov.orders(orderid) ON DELETE CASCADE, CONSTRAINT orderdetails_productid_fkey FOREIGN KEY (productid) REFERENCES sozarukov.products(productid));

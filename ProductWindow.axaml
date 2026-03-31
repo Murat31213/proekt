@@ -1,0 +1,90 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:mur.Converters"
+        xmlns:vm="clr-namespace:mur.ViewModels"
+        x:Class="mur.ProductsWindow"
+        Title="Товары"
+        Width="900" Height="600"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <local:BooleanToTextDecorationsConverter x:Key="BooleanToTextDecorationsConverter"/>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="BorderBrush" Value="LightGray"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+        <Style Selector="ListBoxItem.highDiscount">
+            <Setter Property="Background" Value="#2E8B57"/>
+        </Style>
+        <Style Selector="ListBoxItem.outOfStock">
+            <Setter Property="Background" Value="LightBlue"/>
+        </Style>
+    </Window.Styles>
+
+    <Window.DataTemplates>
+        <DataTemplate DataType="{x:Type vm:ProductViewModel}">
+            <Border CornerRadius="4" Padding="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding ProductName}" FontWeight="Bold" FontSize="14"/>
+                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxWidth="500"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,5">
+                            <TextBlock Text="Категория: "/>
+                            <TextBlock Text="{Binding CategoryName}" FontWeight="Bold"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Производитель: "/>
+                            <TextBlock Text="{Binding ManufacturerName}" FontWeight="Bold"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Поставщик: "/>
+                            <TextBlock Text="{Binding SupplierName}" FontWeight="Bold"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Price, StringFormat={}{0:C}}" Foreground="Red"
+                                       TextDecorations="{Binding HasDiscount, Converter={StaticResource BooleanToTextDecorationsConverter}}"
+                                       IsVisible="{Binding HasDiscount}"/>
+                            <TextBlock Text="{Binding FinalPrice, StringFormat={}{0:C}}" Foreground="Black"
+                                       Margin="5,0,0,0" IsVisible="{Binding HasDiscount}"/>
+                            <TextBlock Text="{Binding Price, StringFormat={}{0:C}}" Foreground="Black"
+                                       IsVisible="{Binding !HasDiscount}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Discount, StringFormat=Скидка: {0}%}" IsVisible="{Binding HasDiscount}"/>
+                        <TextBlock Text="{Binding StockQuantity, StringFormat=Количество: {0}}"/>
+                        <TextBlock Text="{Binding Unit, StringFormat=Ед. изм.: {0}}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
+            <TextBlock x:Name="UserInfoTextBlock" Text="Гость" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <Button Content="Выход" Click="OnLogoutClick"/>
+        </StackPanel>
+
+        <!-- Панель поиска и сортировки -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10" Spacing="10">
+            <TextBlock Text="Поиск:" VerticalAlignment="Center"/>
+            <TextBox x:Name="SearchBox" Width="200" Watermark="Поиск по всем полям" TextChanged="OnSearchTextChanged"/>
+            <TextBlock Text="Сортировка:" VerticalAlignment="Center"/>
+            <ComboBox x:Name="SortCombo" Width="150" SelectionChanged="OnSortChanged">
+                <ComboBoxItem Tag="None">Без сортировки</ComboBoxItem>
+                <ComboBoxItem Tag="Asc">По количеству (возрастание)</ComboBoxItem>
+                <ComboBoxItem Tag="Desc">По количеству (убывание)</ComboBoxItem>
+            </ComboBox>
+        </StackPanel>
+
+        <ScrollViewer>
+            <ListBox x:Name="ProductsListBox" />
+        </ScrollViewer>
+    </DockPanel>
+</Window>
