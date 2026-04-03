@@ -64,7 +64,7 @@ namespace mur
         {
             var query = _allProducts.AsQueryable();
 
-            // Поиск по всем текстовым полям
+        
             if (!string.IsNullOrWhiteSpace(_searchText))
             {
                 query = query.Where(p =>
@@ -77,7 +77,7 @@ namespace mur
                 );
             }
 
-            // Сортировка по количеству
+          
             query = _sortMode switch
             {
                 "Asc" => query.OrderBy(p => p.StockQuantity),
@@ -85,12 +85,12 @@ namespace mur
                 _ => query
             };
 
-            // Обновляем отображаемую коллекцию
+           
             _displayedProducts.Clear();
             foreach (var item in query)
                 _displayedProducts.Add(item);
 
-            // Применяем классы подсветки после обновления
+         
             foreach (var item in ProductsListBox.Items)
             {
                 var container = ProductsListBox.ContainerFromItem(item) as ListBoxItem;

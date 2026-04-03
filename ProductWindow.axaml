@@ -5,6 +5,7 @@
         x:Class="mur.ProductsWindow"
         Title="Товары"
         Width="900" Height="600"
+          Icon="C:\Users\User1.11\source\repos\mur\mur\icon\logo.ico"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <local:BooleanToTextDecorationsConverter x:Key="BooleanToTextDecorationsConverter"/>
@@ -71,7 +72,7 @@
             <Button Content="Выход" Click="OnLogoutClick"/>
         </StackPanel>
 
-        <!-- Панель поиска и сортировки -->
+        
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10" Spacing="10">
             <TextBlock Text="Поиск:" VerticalAlignment="Center"/>
             <TextBox x:Name="SearchBox" Width="200" Watermark="Поиск по всем полям" TextChanged="OnSearchTextChanged"/>
